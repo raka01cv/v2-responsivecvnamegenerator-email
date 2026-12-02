@@ -1,10 +1,10 @@
-# CellaVision Name Generator: Version 2
+# CellaVision Name Generator
 
 A web app that helps you create an image with your name using WBC cells shaped as English alphabets.
 
 ## Description
 
-This is a web app that helps you create your name using WBC cell images collected and shared by CellaVision analyzer users with CellaVision. This version 2 is enhanced with email delivery, content moderation and improved image generation.
+This is a web app that helps you create your name using WBC cell images collected and shared by CellaVision analyzer users with CellaVision.
 
 ## Getting Started
 
@@ -29,8 +29,6 @@ This is a web app that helps you create your name using WBC cell images collecte
 * The final image will be as follows.
 
 ![Name generator output image](images/thumbnail-2.png)
-
-You can also click the "Send via email" button to email yourself the image.
 
 ## Help
 
@@ -59,4 +57,3 @@ This project and the alphabets cell images are a property of [CellaVision AB](ht
 
  *  Appu George
     [LinkedIn](https://www.linkedin.com/in/appu-george-4386529/)
-
