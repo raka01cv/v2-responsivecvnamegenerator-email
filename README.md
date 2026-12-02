@@ -1,4 +1,4 @@
-# CellaVision Name Generator
+# CellaVision Name Generator V2
 
 A web app that helps you create an image with your name using WBC cells shaped as English alphabets.
 
