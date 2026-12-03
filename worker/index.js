@@ -1,4 +1,4 @@
-import { PNG } from 'pngjs';
+import { decode as decodePng, encode as encodePng } from 'fast-png';
 import jpeg from 'jpeg-js';
 import { Buffer } from 'node:buffer';
 import { requiredAssets, compose, WIDTH, HEIGHT } from '../imageGenerator.js';
@@ -66,6 +66,27 @@ const BUNDLED_ASSETS = new Map([
   ['display_field.jpg', backgroundImage]
 ]);
 
+// Cache trusted decoded assets only (no user names or generated attachments).
+const MAX_CACHE_BYTES = 16 * 1024 * 1024;
+const decodedCache = new Map();
+let cachedBytes = 0;
+function getCached(asset) {
+  const image = decodedCache.get(asset);
+  if (image) { decodedCache.delete(asset); decodedCache.set(asset, image); }
+  return image;
+}
+function cacheDecoded(asset, image) {
+  const size = image.data.byteLength;
+  if (size > MAX_CACHE_BYTES) return;
+  while (cachedBytes + size > MAX_CACHE_BYTES && decodedCache.size) {
+    const oldest = decodedCache.keys().next().value;
+    cachedBytes -= decodedCache.get(oldest).data.byteLength;
+    decodedCache.delete(oldest);
+  }
+  decodedCache.set(asset, image);
+  cachedBytes += size;
+}
+
 // Emit only fixed stage names, image formats and safe error classifications.
 // Never log the name, individual letter filenames, URLs, image data, credentials,
 // raw exception messages or stack traces.
@@ -76,6 +97,7 @@ function classifyError(error) {
   const known = new Map([
     ['Invalid asset configuration','invalid_asset_configuration'],
     ['Missing bundled asset','missing_bundled_asset'],
+    ['Unexpected decoded image format','unexpected_decoded_image_format'],
     ['Asset too large','asset_too_large'],
     ['Asset dimensions too large','asset_dimensions_too_large'],
     ['Missing background','missing_background'],
@@ -109,14 +131,23 @@ async function renderPng(name) {
       const format=asset.endsWith('.jpg') ? 'jpeg' : 'png';
       let assetStage='bundled_asset_read';
       try {
+        const cached=getCached(asset);
+        if(cached){assets.set(asset,cached);continue;}
         const binary=BUNDLED_ASSETS.get(asset);
         if(!(binary instanceof ArrayBuffer))throw new Error('Missing bundled asset');
         if(binary.byteLength>5*1024*1024)throw new Error('Asset too large');
-        const bytes=Buffer.from(binary);
+        const bytes=new Uint8Array(binary);
         assetStage='asset_decode';
-        const image=format==='jpeg' ? jpeg.decode(bytes,{useTArray:true,maxResolutionInMP:16,maxMemoryUsageInMB:128}) : PNG.sync.read(bytes);
+        const image=format==='jpeg'
+          ? jpeg.decode(bytes,{useTArray:true,formatAsRGBA:true,maxResolutionInMP:16,maxMemoryUsageInMB:128})
+          : decodePng(bytes);
+        if(format==='png' && (image.depth!==8 || image.channels!==4))throw new Error('Unexpected decoded image format');
         assetStage='asset_dimensions';
         if(image.width*image.height>16000000)throw new Error('Asset dimensions too large');
+        if(!Number.isInteger(image.width) || !Number.isInteger(image.height) ||
+           image.width<=0 || image.height<=0 || image.data.length!==image.width*image.height*4)
+          throw new Error('Unexpected decoded image format');
+        cacheDecoded(asset,image);
         assets.set(asset,image);
       } catch(error) {
         logFailure(assetStage,error,format);
@@ -125,13 +156,14 @@ async function renderPng(name) {
     }
     checkpoint(stage);
     stage='image_composition';
-    const data=Buffer.from(compose(name,assets));
+    const pixels=compose(name,assets);
+    const data=new Uint8Array(pixels.buffer,pixels.byteOffset,pixels.byteLength);
     checkpoint(stage);
     stage='png_encoding';
-    const encoded=PNG.sync.write({width:WIDTH,height:HEIGHT,data});
+    const encoded=encodePng({width:WIDTH,height:HEIGHT,data,depth:8,channels:4});
     checkpoint(stage);
     stage='base64_encoding';
-    const attachment=encoded.toString('base64');
+    const attachment=Buffer.from(encoded.buffer,encoded.byteOffset,encoded.byteLength).toString('base64');
     checkpoint(stage);
     return attachment;
   } catch(error) {
