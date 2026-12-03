@@ -1,33 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CellaVision Name Generator</title>
-    <!-- Add Bootstrap CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <!-- Keep your custom styles in style.css -->
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CellaVision Name Generator</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-12 text-center">
-                <label for="nameInput">Enter a name:</label>
-                <input type="text" id="nameInput" name="nameInput" maxlength="15" class="form-control mb-3">
-                <button onclick="generateImages()" class="btn btn-primary mb-3">Generate Images</button>
-                <div id="imageContainer" class="mb-3"></div>
-                <button onclick="captureScreenshot()" class="btn btn-success">Download Image</button>
-            </div>
-        </div>
+  <main class="container">
+    <header>
+      <p class="eyebrow">CellaVision</p>
+      <h1>Name generator</h1>
+      <p class="intro">Create your name using white blood cell images.</p>
+    </header>
+    <form id="nameForm" novalidate>
+      <label for="nameInput">Enter a name</label>
+      <div class="input-row">
+        <input id="nameInput" type="text" maxlength="15" placeholder="e.g. Alex" autocomplete="off" spellcheck="false" aria-describedby="nameHint statusMessage">
+        <button id="generateButton" type="submit" class="primary">Generate image</button>
+      </div>
+      <div class="hint-row"><span id="nameHint">English letters, spaces and periods only.</span><span id="count">0 / 15</span></div>
+    </form>
+    <section class="preview" aria-label="Image preview">
+      <div id="placeholder">Your image will appear here.</div>
+      <canvas id="imageContainer" width="1200" height="240" role="img" aria-label="Generated name" hidden></canvas>
+    </section>
+    <div class="actions">
+      <button id="downloadButton" type="button" class="primary" disabled>Download PNG</button>
+      <button id="emailButton" type="button" class="secondary" disabled>Send via email</button>
     </div>
-    
-    <!-- Add Bootstrap JS and HTML2Canvas JS -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
-    <!-- Keep your custom script in index.js -->
-    <script src="index.js"></script>
+    <section id="emailPanel" hidden aria-label="Email verification">
+      <p>Send this image to the designated inbox. Your entered name will be shared with the recipient and email service.</p>
+      <div id="turnstile"></div>
+      <p id="verificationStatus" role="status"></p>
+    </section>
+    <p id="emailNote" class="note">Email delivery is not configured. You can still download your image.</p>
+    <p id="statusMessage" role="status" aria-live="polite" class="status"></p>
+  </main>
+  <script type="module" src="index.js"></script>
 </body>
 </html>

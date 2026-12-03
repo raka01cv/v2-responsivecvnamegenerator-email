@@ -1,0 +1,1 @@
+{"name":"cv-name-generator-v2","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.js","deploy:email":"wrangler deploy --config worker/wrangler.toml"},"dependencies":{"pngjs":"7.0.0","jpeg-js":"0.4.4"},"devDependencies":{"wrangler":"^4.36.0"}}
