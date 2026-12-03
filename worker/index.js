@@ -3,6 +3,68 @@ import jpeg from 'jpeg-js';
 import { Buffer } from 'node:buffer';
 import { requiredAssets, compose, WIDTH, HEIGHT } from '../imageGenerator.js';
 import { createHandler } from './handler.js';
+import cellA from '../images/A.png';
+import cellB from '../images/B.png';
+import cellC from '../images/C.png';
+import cellD from '../images/D.png';
+import cellE from '../images/E.png';
+import cellF from '../images/F.png';
+import cellG from '../images/G.png';
+import cellH from '../images/H.png';
+import cellI from '../images/I.png';
+import cellJ from '../images/J.png';
+import cellK from '../images/K.png';
+import cellL from '../images/L.png';
+import cellM from '../images/M.png';
+import cellN from '../images/N.png';
+import cellO from '../images/O.png';
+import cellP from '../images/P.png';
+import cellQ from '../images/Q.png';
+import cellR from '../images/R.png';
+import cellS from '../images/S.png';
+import cellT from '../images/T.png';
+import cellU from '../images/U.png';
+import cellV from '../images/V.png';
+import cellW from '../images/W.png';
+import cellX from '../images/X.png';
+import cellY from '../images/Y.png';
+import cellZ from '../images/Z.png';
+import cellSpace from '../images/Space.png';
+import cellPeriod from '../images/period.png';
+import backgroundImage from '../images/display_field.jpg';
+
+// All images are fixed, trusted binary modules from this deployment.
+const BUNDLED_ASSETS = new Map([
+  ['A.png', cellA],
+  ['B.png', cellB],
+  ['C.png', cellC],
+  ['D.png', cellD],
+  ['E.png', cellE],
+  ['F.png', cellF],
+  ['G.png', cellG],
+  ['H.png', cellH],
+  ['I.png', cellI],
+  ['J.png', cellJ],
+  ['K.png', cellK],
+  ['L.png', cellL],
+  ['M.png', cellM],
+  ['N.png', cellN],
+  ['O.png', cellO],
+  ['P.png', cellP],
+  ['Q.png', cellQ],
+  ['R.png', cellR],
+  ['S.png', cellS],
+  ['T.png', cellT],
+  ['U.png', cellU],
+  ['V.png', cellV],
+  ['W.png', cellW],
+  ['X.png', cellX],
+  ['Y.png', cellY],
+  ['Z.png', cellZ],
+  ['Space.png', cellSpace],
+  ['period.png', cellPeriod],
+  ['display_field.jpg', backgroundImage]
+]);
 
 // Emit only fixed stage names, image formats and safe error classifications.
 // Never log the name, individual letter filenames, URLs, image data, credentials,
@@ -13,7 +75,7 @@ function classifyError(error) {
   let reason = 'unclassified';
   const known = new Map([
     ['Invalid asset configuration','invalid_asset_configuration'],
-    ['Missing asset','asset_fetch_failed'],
+    ['Missing bundled asset','missing_bundled_asset'],
     ['Asset too large','asset_too_large'],
     ['Asset dimensions too large','asset_dimensions_too_large'],
     ['Missing background','missing_background'],
@@ -39,35 +101,28 @@ function logFailure(stage,error,format) {
 function checkpoint(stage) {
   console.info('image_diagnostic',{stage,outcome:'passed'});
 }
-async function renderPng(name, baseUrl) {
-  let stage='asset_configuration';
+async function renderPng(name) {
+  let stage='asset_loading';
   try {
-    const base=new URL(baseUrl);
-    if(base.protocol!=='https:' || !base.pathname.endsWith('/'))throw new Error('Invalid asset configuration');
-    checkpoint(stage);
-    stage='asset_loading';
-    const assets=new Map(await Promise.all(requiredAssets(name).map(async asset=>{
+    const assets=new Map();
+    for(const asset of requiredAssets(name)){
       const format=asset.endsWith('.jpg') ? 'jpeg' : 'png';
-      let assetStage='asset_fetch';
+      let assetStage='bundled_asset_read';
       try {
-        const response=await fetch(new URL(asset,base),{redirect:'error',signal:AbortSignal.timeout(10000)});
-        if(!response.ok){
-          console.error('image_diagnostic',{stage:assetStage,format,status:response.status,reason:'asset_http_error'});
-          throw new Error('Missing asset');
-        }
-        assetStage='asset_read';
-        const bytes=Buffer.from(await response.arrayBuffer());
-        if(bytes.length>5*1024*1024)throw new Error('Asset too large');
+        const binary=BUNDLED_ASSETS.get(asset);
+        if(!(binary instanceof ArrayBuffer))throw new Error('Missing bundled asset');
+        if(binary.byteLength>5*1024*1024)throw new Error('Asset too large');
+        const bytes=Buffer.from(binary);
         assetStage='asset_decode';
         const image=format==='jpeg' ? jpeg.decode(bytes,{useTArray:true,maxResolutionInMP:16,maxMemoryUsageInMB:128}) : PNG.sync.read(bytes);
         assetStage='asset_dimensions';
         if(image.width*image.height>16000000)throw new Error('Asset dimensions too large');
-        return [asset,image];
+        assets.set(asset,image);
       } catch(error) {
         logFailure(assetStage,error,format);
         throw error;
       }
-    })));
+    }
     checkpoint(stage);
     stage='image_composition';
     const data=Buffer.from(compose(name,assets));

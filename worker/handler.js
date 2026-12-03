@@ -23,7 +23,7 @@ export function createHandler(renderPng, fetcher=fetch) {
     if(new URL(request.url).pathname!=='/send')return reply(404,'Not found.');
     if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
     if(request.method!=='POST')return reply(405,'Method not allowed.');
-    if(!env.RESEND_API_KEY || !env.TURNSTILE_SECRET_KEY || !env.RECIPIENT_EMAIL || !env.SENDER_EMAIL || !env.ASSET_BASE_URL || !env.RATE_LIMITER || !env.GLOBAL_LIMITER)return reply(503,'Email is not configured.');
+    if(!env.RESEND_API_KEY || !env.TURNSTILE_SECRET_KEY || !env.RECIPIENT_EMAIL || !env.SENDER_EMAIL || !env.RATE_LIMITER || !env.GLOBAL_LIMITER)return reply(503,'Email is not configured.');
     if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type')||''))return reply(415,'Expected JSON.');
     let diagnosticStage='rate_limit_ip';
     try {
@@ -47,7 +47,7 @@ export function createHandler(renderPng, fetcher=fetch) {
       if(!(await env.GLOBAL_LIMITER.limit({key:'send'})).success)return reply(429,'Email service is busy. Try again shortly.');
       // Only a validated name enters the renderer. The client cannot supply an image or recipient.
       diagnosticStage='render_png';
-      const content=await renderPng(validation.name,env.ASSET_BASE_URL);
+      const content=await renderPng(validation.name);
       diagnosticStage='resend_fetch';
       const provider=await fetcher('https://api.resend.com/emails',{
         method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
@@ -62,7 +62,7 @@ export function createHandler(renderPng, fetcher=fetch) {
       // Do not log request data, credentials, raw exception messages or stack traces.
       const knownTypes=['TypeError','RangeError','SyntaxError','AbortError','TimeoutError','Error'];
       const errorType=knownTypes.includes(error?.name)?error.name:'Other';
-      const knownReasons=['Invalid asset configuration','Missing asset','Asset too large','Asset dimensions too large','Missing background','Missing letter asset'];
+      const knownReasons=['Missing bundled asset','Asset too large','Asset dimensions too large','Missing background','Missing letter asset'];
       const reason=knownReasons.includes(error?.message)?error.message:'unclassified';
       console.error('email_diagnostic',{stage:diagnosticStage,errorType,reason});
       return reply(502,'Email service unavailable. Please try again later.');

@@ -3,9 +3,14 @@ main = "index.js"
 compatibility_date = "2026-07-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Include the imported PNG/JPEG files as binary modules in the Worker deployment.
+[[rules]]
+type = "Data"
+globs = ["**/*.png", "**/*.jpg"]
+fallthrough = true
+
 [vars]
 ALLOWED_ORIGIN = "https://raka01cv.github.io"
-ASSET_BASE_URL = "https://raw.githubusercontent.com/raka01cv/v2-responsivecvnamegenerator-email/main/images/"
 
 # Choose namespace IDs unique within your Cloudflare account.
 [[ratelimits]]
