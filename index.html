@@ -7,15 +7,20 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="site-header">
+    <div class="site-inner">
+      <a class="brand-link" href="https://www.cellavision.com/" aria-label="CellaVision website" target="_blank" rel="noopener noreferrer">
+        <img class="brand-logo" src="images/cellavision-logo-white.webp" width="1499" height="155" alt="CellaVision">
+      </a>
+      <nav aria-label="Corporate navigation">
+        <span class="nav-label">Name generator</span>
+        <a class="site-link" href="https://www.cellavision.com/" target="_blank" rel="noopener noreferrer">Visit CellaVision <span aria-hidden="true">&#8599;</span></a>
+      </nav>
+    </div>
+  </header>
   <main class="container">
-    <header>
-      <div class="brand-header">
-        <object class="brand-logo" data="images/cellavision-logo.webp" type="image/webp" role="img" aria-label="CellaVision" width="2048" height="500">
-          <span class="brand-fallback">CellaVision</span>
-        </object>
-      </div>
-      <div class="brand-line" aria-hidden="true"></div>
-      <h1>Name generator</h1>
+    <header class="page-heading">
+      <h1>CellaVision<sup>&reg;</sup> Name generator</h1>
       <p class="intro">Create your name using white blood cell images.</p>
     </header>
     <form id="nameForm" novalidate>
@@ -42,6 +47,9 @@
     <p id="emailNote" class="note">Email delivery is not configured. You can still download your image.</p>
     <p id="statusMessage" role="status" aria-live="polite" class="status"></p>
   </main>
+  <footer class="site-footer">
+    <div class="site-inner"><span>&copy; CellaVision</span><a href="https://www.cellavision.com/" target="_blank" rel="noopener noreferrer">Corporate website <span aria-hidden="true">&#8599;</span></a></div>
+  </footer>
   <script type="module" src="index.js"></script>
 </body>
 </html>
