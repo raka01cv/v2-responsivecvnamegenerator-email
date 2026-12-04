@@ -1,7 +1,7 @@
 // Shared image geometry. Browser and backend use the same composition.
 export const WIDTH = 1200;
-export const HEIGHT = 240;
-export const BACKGROUND = 'display_field.jpg';
+export const HEIGHT = 300;
+export const BACKGROUND = 'display_field_v2.jpg';
 export function assetName(character) {
   if (character === ' ') return 'Space.png';
   if (character === '.') return 'period.png';
@@ -13,7 +13,7 @@ export function filename(name) {
 }
 export function layout(name) {
   const gap = 6;
-  const size = Math.min(120, Math.floor((WIDTH - 48 - gap*(name.length-1))/name.length));
+  const size = Math.min(150, Math.floor((WIDTH - 48 - gap*(name.length-1))/name.length));
   const total = size*name.length + gap*(name.length-1);
   return [...name].map((letter,i) => ({ asset: assetName(letter), x: Math.floor((WIDTH-total)/2)+i*(size+gap), y: Math.floor((HEIGHT-size)/2), size }));
 }

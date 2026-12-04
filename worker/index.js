@@ -31,7 +31,7 @@ import cellY from '../images/Y.png';
 import cellZ from '../images/Z.png';
 import cellSpace from '../images/Space.png';
 import cellPeriod from '../images/period.png';
-import backgroundImage from '../images/display_field.jpg';
+import backgroundImage from '../images/display_field_v2.jpg';
 
 // All images are fixed, trusted binary modules from this deployment.
 const BUNDLED_ASSETS = new Map([
@@ -63,7 +63,7 @@ const BUNDLED_ASSETS = new Map([
   ['Z.png', cellZ],
   ['Space.png', cellSpace],
   ['period.png', cellPeriod],
-  ['display_field.jpg', backgroundImage]
+  ['display_field_v2.jpg', backgroundImage]
 ]);
 
 // Cache trusted decoded assets only (no user names or generated attachments).

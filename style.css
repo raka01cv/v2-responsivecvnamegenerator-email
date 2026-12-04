@@ -57,7 +57,7 @@ button:disabled { opacity: .48; cursor: not-allowed; }
 input[aria-invalid="true"] { border-color: var(--special-red); }
 .hint-row { display: flex; justify-content: space-between; gap: 12px; color: var(--grey-60); font-size: 13px; margin-top: 8px; }
 #count { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.preview { margin: 28px 0 20px; border: 1px solid var(--grey-10); border-radius: var(--radius); overflow: hidden; background: var(--grey-5); min-height: 110px; aspect-ratio: 5 / 1; display: grid; place-items: center; }
+.preview { margin: 28px 0 20px; border: 1px solid var(--grey-10); border-radius: var(--radius); overflow: hidden; background: var(--grey-5); min-height: 110px; aspect-ratio: 4 / 1; display: grid; place-items: center; }
 #placeholder { color: var(--grey-60); padding: 16px; text-align: center; }
 canvas { display: block; width: 100%; height: auto; min-width: 0; }
 .actions { justify-content: flex-start; }
